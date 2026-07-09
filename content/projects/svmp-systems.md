@@ -1,6 +1,6 @@
 ---
-title: "SVMP Systems"
-summary: "Customer-support governance layer with tenant isolation, auditability, escalation controls, and debounce architecture."
+title: "SVMP CS"
+summary: "Customer-support governance layer with multi-tenant isolation, auditability, escalation controls, and debounce architecture."
 order: 7
 featured: false
 links:

@@ -6,7 +6,9 @@ import { fileURLToPath } from "node:url";
 import matter from "gray-matter";
 import MarkdownIt from "markdown-it";
 
-const root = path.dirname(fileURLToPath(import.meta.url));
+const siteRoot = path.dirname(fileURLToPath(import.meta.url));
+const root = path.dirname(siteRoot);
+const contentRoot = path.join(root, "content");
 const output = path.join(root, "dist");
 const markdown = new MarkdownIt({ html: true, linkify: true, typographer: true });
 const siteUrl = (process.env.SITE_URL || "https://prnvh.github.io").replace(/\/$/, "");
@@ -56,7 +58,7 @@ async function readMarkdown(file) {
 }
 
 async function loadCollection(name, config) {
-  const directory = path.join(root, name);
+  const directory = path.join(contentRoot, name);
   let files = [];
   try {
     files = (await readdir(directory)).filter((file) => file.endsWith(".md"));
@@ -81,7 +83,7 @@ async function loadCollection(name, config) {
 function socialHead({ title, description, url, type = "website" }) {
   const fullTitle = title === "Pranav Harikumar" ? title : `${title} - Pranav Harikumar`;
   const canonical = `${siteUrl}${url}`;
-  const socialImage = `${siteUrl}/assets/social/pranav-social-card.png`;
+  const socialImage = `${siteUrl}/assets/social/pranav-social-card.gif`;
   return `<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${escapeHtml(fullTitle)}</title>
@@ -93,6 +95,7 @@ function socialHead({ title, description, url, type = "website" }) {
 <meta property="og:type" content="${type}">
 <meta property="og:url" content="${escapeHtml(canonical)}">
 <meta property="og:image" content="${escapeHtml(socialImage)}">
+<meta property="og:image:type" content="image/gif">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${escapeHtml(title)}">
 <meta name="twitter:description" content="${escapeHtml(description)}">
@@ -104,7 +107,7 @@ function socialHead({ title, description, url, type = "website" }) {
 function header() {
   return `<header class="plain-header">
     <a href="/">Pranav Harikumar</a>
-    <span><a href="/blog/">blog</a> / <a href="/book-recs/">book recs</a> / <a href="/projects/">projects</a> / <a href="/writeups/">writeups</a></span>
+    <span><a href="/blog/">blog</a> / <a href="/literature/">literature</a> / <a href="/projects/">projects</a> / <a href="/writeups/">writeups</a></span>
   </header>`;
 }
 
@@ -181,7 +184,7 @@ async function build() {
   await rm(output, { recursive: true, force: true });
   await mkdir(output, { recursive: true });
 
-  const home = await readMarkdown(path.join(root, "home.md"));
+  const home = await readMarkdown(path.join(contentRoot, "home.md"));
   const loaded = {};
   for (const [name, config] of Object.entries(collections)) loaded[name] = await loadCollection(name, config);
 
@@ -234,8 +237,8 @@ async function build() {
     }
   }
 
-  await cp(path.join(root, "site.css"), path.join(output, "site.css"));
-  await cp(path.join(root, "assets"), path.join(output, "assets"), { recursive: true });
+  await cp(path.join(siteRoot, "site.css"), path.join(output, "site.css"));
+  await cp(path.join(contentRoot, "assets"), path.join(output, "assets"), { recursive: true });
 
   const rssItems = [...loaded.posts, ...loaded.writeups].slice(0, 20).map((item) => `    <item>
       <title>${escapeHtml(item.data.title || item.slug)}</title>
@@ -260,7 +263,7 @@ await build();
 if (process.argv.includes("--watch")) {
   let timer;
   watch(root, { recursive: true }, (_event, filename) => {
-    if (!filename || filename.startsWith("dist") || filename.startsWith("node_modules") || !/\.(md|css|mjs)$/.test(filename)) return;
+    if (!filename || filename.startsWith("dist") || filename.startsWith("node_modules") || filename.startsWith(".git") || !/\.(md|css|mjs)$/.test(filename)) return;
     clearTimeout(timer);
     timer = setTimeout(() => build().catch(console.error), 100);
   });

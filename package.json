@@ -4,9 +4,9 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "build": "node build.mjs",
-    "dev": "node build.mjs --watch",
-    "new": "node scripts/new.mjs"
+    "build": "node site/build.mjs",
+    "dev": "node site/build.mjs --watch",
+    "new": "node site/scripts/new.mjs"
   },
   "engines": {
     "node": ">=20"

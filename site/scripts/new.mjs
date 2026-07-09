@@ -2,7 +2,9 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const siteRoot = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const root = path.dirname(siteRoot);
+const contentRoot = path.join(root, "content");
 const requestedType = String(process.argv[2] || "").toLowerCase();
 const aliases = {
   blog: "posts",
@@ -31,7 +33,7 @@ if (!type || !title) {
 }
 
 const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const directory = path.join(root, type);
+const directory = path.join(contentRoot, type);
 const file = path.join(directory, `${slug}.md`);
 const date = new Date().toISOString().slice(0, 10);
 const projectFields = type === "projects" ? "featured: true\norder: 99\n" : `date: ${date}\n`;

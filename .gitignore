@@ -13,6 +13,8 @@ develop-eggs/
 dist/
 node_modules/
 .vercel/
+.agents/
+.edge-tmp/
 downloads/
 eggs/
 .eggs/
@@ -152,9 +154,6 @@ venv.bak/
 
 # Rope project settings
 .ropeproject
-
-# mkdocs documentation
-/site
 
 # mypy
 .mypy_cache/
