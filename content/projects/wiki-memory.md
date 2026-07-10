@@ -1,5 +1,5 @@
 ---
-title: "Wiki Memory / RAW SOURCES"
+title: "Wiki Memory"
 summary: "Long-running memory layer that turns immutable raw sources into canonical wiki pages, relation graphs, temporal facts, and answer-ready context."
 order: 4
 featured: false
