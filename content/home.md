@@ -8,9 +8,12 @@ home_text_scale: 1
 home_text_width: 640
 ---
 
-Most of my work is aimed around building artificial intelligence in a way that represents the human brain. This has appeared in my work through research on EBMs, Hopfield networks, and neuromorphic hardware.
+big believer in AI for science. always looking to learn more. 
 
-Most recently, I have been exploring neuromorphic hardware through memristors. By keeping memory, representation, and computation closer to the hardware substrate rather than repeatedly translating everything through binary abstractions, I believe we can improve energy efficiency, latency, adaptability, and eventually richer forms of world modelling. I am also exploring adjacent concepts like SNNs and Dynamic Vision Sensors.
+interested in embodied AI, but through a cognition lens. That has led my research interests across neuromorphic robotics, neuroscience, brain interpretability, and ML. 
 
-Previously, I worked on software research: code pipelines that achieved better performance than GPT-4.1 while using GPT-4.1, and governed memory pipelines for gated append-only systems, multi-agent orchestration, universal memory, and more. Paper coming out soon hopefully.
+also maintaining [frontiermanual.blog](https://frontiermanual.blog) where i maintain a somewhat-regularly updated public database of the papers i read. broken down from fields -> field breakdowns -> concept breakdowns & per-paper notes.
 
+previously worked on ai architecture in the form of harnesses. a coding harness that compiled micro blocks of templated code along an LLM plan, which achieved a 10% gain over gpt-4.1 using the same model on the DS 1000 subset. I also worked on architecture for memory systems.
+
+currently doing my undergrad at VIT Vellore. previously in bangalore. 

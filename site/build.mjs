@@ -175,6 +175,7 @@ function homeSidebar(home) {
     <p class="sidebar-label" id="takes-label">takes</p>
     <a href="/blog/">blog</a>
     <a href="/literature/">literature</a>
+    <a href="https://frontiermanual.blog" target="_blank" rel="noopener noreferrer">knowledge base</a>
     <a href="/projects/">projects</a>
   </nav>
 </aside>`;
