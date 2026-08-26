@@ -14,7 +14,7 @@ const markdown = new MarkdownIt({ html: true, linkify: true, typographer: true }
 const siteUrl = (process.env.SITE_URL || "https://prnvh.github.io").replace(/\/$/, "");
 
 const collections = {
-  posts: { output: "blog", title: "Blog", intro: "Essays, notes, and ideas.", empty: "Longer thoughts will live here. For now, the page is deliberately quiet." },
+  posts: { output: "blog", title: "Blog", intro: "Essays, notes, and ideas.", empty: "coming soon" },
   literature: { output: "literature", title: "Literature", intro: "Book recommendations, film opinions, paper notes, and thoughts on things worth reading or watching.", empty: "Books, films, papers, and other cultural detours will collect here as they earn a recommendation—or an argument." },
   projects: { output: "projects", title: "Projects", intro: "Systems I have built or am actively exploring." },
   writeups: { output: "writeups", title: "Writeups", intro: "Technical notes on systems, experiments, and research." }
@@ -160,6 +160,18 @@ async function writePage(file, contents) {
   await writeFile(file, contents);
 }
 
+async function emptyOutput() {
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    try {
+      await rm(output, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+      return;
+    } catch (error) {
+      if (attempt === 4) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 150 * (attempt + 1)));
+    }
+  }
+}
+
 function homeSidebar(home) {
   const github = home.data.github || "https://github.com/prnvh";
   const linkedin = home.data.linkedin || "https://www.linkedin.com/in/pranav-h2/";
@@ -182,14 +194,13 @@ function homeSidebar(home) {
 }
 
 async function build() {
-  await rm(output, { recursive: true, force: true });
+  await emptyOutput();
   await mkdir(output, { recursive: true });
 
   const home = await readMarkdown(path.join(contentRoot, "home.md"));
   const loaded = {};
   for (const [name, config] of Object.entries(collections)) loaded[name] = await loadCollection(name, config);
 
-  const featuredProjects = loaded.projects.filter((item) => item.data.featured !== false);
   const homeTitle = home.data.title || "Pranav Harikumar";
   const homeDescription = home.data.description || "Pranav Harikumar's personal site.";
   const homeTextScale = boundedNumber(home.data.home_text_scale, 1, 0.8, 1.35);
@@ -198,9 +209,6 @@ async function build() {
 <main class="plain-page" style="--home-text-scale: ${homeTextScale}; --home-text-width: ${homeTextWidth}px">
   <h1>${escapeHtml(homeTitle)}</h1>
   <div class="markdown-content">${home.html}</div>
-  <hr>
-  <p class="section-label">projects</p>
-  ${itemList(featuredProjects)}
 </main>`;
   await writePage(path.join(output, "index.html"), page({ title: homeTitle, description: homeDescription, url: "/", body: homeBody, bodyClass: "home-page minimal-home sidebar-home" }));
 

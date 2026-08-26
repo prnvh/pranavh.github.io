@@ -17,8 +17,6 @@ Edit [`content/home.md`](content/home.md). The text below the `---` lines is the
 
 The same block also has two simple layout controls: `home_text_scale` changes the homepage text size (`1` is normal, `1.1` is 10% larger), and `home_text_width` changes the reading-column width in pixels. Values are safely limited so the layout cannot accidentally become unusable.
 
-The projects shown on the homepage are read automatically from `content/projects/*.md`. Set `featured: false` on a project if it should stay on the projects page but not appear on the homepage.
-
 ## Add something
 
 The quickest option is:
@@ -58,7 +56,7 @@ draft: false
 
 `image` is optional. Put image files in `content/assets/`; they publish at `/assets/...`. When present, an image becomes a small cover on the Blog or Literature listing and a full-width image on the entry page. You can also place images anywhere inside the Markdown body with normal syntax: `![description](/assets/my-image.jpg)`.
 
-Projects can also use `order: 1`, `featured: true`, and links:
+Projects can also use `order: 1` and links:
 
 ```yaml
 links:
