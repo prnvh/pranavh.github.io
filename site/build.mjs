@@ -16,8 +16,8 @@ const siteUrl = (process.env.SITE_URL || "https://prnvh.github.io").replace(/\/$
 const collections = {
   posts: { output: "blog", title: "Blog", intro: "Essays, notes, and ideas.", empty: "coming soon" },
   literature: { output: "literature", title: "Literature", intro: "Book recommendations, film opinions, paper notes, and thoughts on things worth reading or watching.", empty: "Books, films, papers, and other cultural detours will collect here as they earn a recommendation—or an argument." },
-  projects: { output: "projects", title: "Projects", intro: "Systems I have built or am actively exploring." },
-  writeups: { output: "writeups", title: "Writeups", intro: "Technical notes on systems, experiments, and research." }
+  projects: { output: "projects", title: "Projects", intro: "Research, experiments, and things I've built." },
+  writeups: { output: "writeups", title: "Writing", intro: "Papers, research notes, and newsletters.", empty: "More writing soon." }
 };
 
 const escapeHtml = (value = "") => String(value)
@@ -104,13 +104,6 @@ function socialHead({ title, description, url, type = "website" }) {
 <link rel="stylesheet" href="/site.css">`;
 }
 
-function header() {
-  return `<header class="plain-header">
-    <a href="/">Pranav Harikumar</a>
-    <span><a href="/blog/">blog</a> / <a href="/literature/">literature</a> / <a href="/projects/">projects</a> / <a href="/writeups/">writeups</a></span>
-  </header>`;
-}
-
 function page({ title, description, url, body, type = "website", bodyClass = "home-page minimal-home" }) {
   return `<!DOCTYPE html>
 <html lang="en">
@@ -155,6 +148,39 @@ ${items.map((item) => {
 </div>`;
 }
 
+function projectIndex(items) {
+  return `<div class="project-index">${items.map((item) => `
+  <article class="project-entry">
+    <a class="project-entry-link" href="${escapeHtml(item.data.external_url || item.url)}"${item.data.external_url ? ' target="_blank" rel="noopener noreferrer"' : ""}>
+      <div class="project-entry-heading">
+        <h2>${escapeHtml(item.data.index_title || item.data.title)}</h2>
+        <span class="project-entry-arrow" aria-hidden="true">${item.data.external_url ? "↗" : "→"}</span>
+      </div>
+      <p>${escapeHtml(item.data.summary || "")}</p>
+      ${item.data.category || item.data.kind || item.data.date ? `<span class="project-entry-category">${escapeHtml([item.data.category || item.data.kind, displayDate(item.data.date)].filter(Boolean).join(" · "))}</span>` : ""}
+    </a>
+  </article>`).join("\n")}</div>`;
+}
+
+function writingIndex(writeups, posts) {
+  return `<header class="project-index-header">
+    <h1>Writing<span class="project-count">${writeups.length + posts.length}</span></h1>
+    <p>Papers, notes, and occasional dispatches.</p>
+  </header>
+  <nav class="writing-sections" aria-label="Writing sections">
+    <a href="#research">Papers &amp; research</a>
+    <a href="#blog">Blog</a>
+  </nav>
+  <section class="writing-section" id="research" aria-labelledby="research-heading">
+    <h2 class="writing-section-title" id="research-heading">Papers &amp; research</h2>
+    ${writeups.length ? projectIndex(writeups) : '<p class="writing-empty">Research notes coming soon.</p>'}
+  </section>
+  <section class="writing-section" id="blog" aria-labelledby="blog-heading">
+    <h2 class="writing-section-title" id="blog-heading">Blog</h2>
+    ${posts.length ? projectIndex(posts) : '<p class="writing-empty">No posts yet. Essays, notes, and newsletters will live here.</p>'}
+  </section>`;
+}
+
 async function writePage(file, contents) {
   await mkdir(path.dirname(file), { recursive: true });
   await writeFile(file, contents);
@@ -172,10 +198,11 @@ async function emptyOutput() {
   }
 }
 
-function homeSidebar(home) {
+function homeSidebar(home, currentUrl = "/") {
   const github = home.data.github || "https://github.com/prnvh";
   const linkedin = home.data.linkedin || "https://www.linkedin.com/in/pranav-h2/";
   const email = home.data.email || "prnvvh@gmail.com";
+  const navLink = (url, label) => `<a href="${url}"${currentUrl === url || (url !== "/" && currentUrl.startsWith(url)) ? ' aria-current="page"' : ""}>${label}</a>`;
   return `<aside class="home-sidebar" aria-label="site links">
   <nav aria-labelledby="links-label">
     <p class="sidebar-label" id="links-label">links</p>
@@ -185,10 +212,11 @@ function homeSidebar(home) {
   </nav>
   <nav aria-labelledby="takes-label">
     <p class="sidebar-label" id="takes-label">takes</p>
-    <a href="/blog/">blog</a>
-    <a href="/literature/">literature</a>
-    <a href="https://frontiermanual.blog" target="_blank" rel="noopener noreferrer">knowledge base</a>
-    <a href="/projects/">projects</a>
+    ${navLink("/", "home")}
+    ${navLink("/writeups/", "writing")}
+    ${navLink("/projects/", "projects")}
+    <a href="https://frontiermanual.blog" target="_blank" rel="noopener noreferrer">knowledge base <span class="external-arrow" aria-hidden="true">↗</span></a>
+    <a href="https://infrequent-jumper-7ee.notion.site/Bookshelf-06b6a9e0fd6d82d3ab760166e80391f0" target="_blank" rel="noopener noreferrer">bookshelf <span class="external-arrow" aria-hidden="true">↗</span></a>
   </nav>
 </aside>`;
 }
@@ -214,25 +242,41 @@ async function build() {
 
   for (const [name, config] of Object.entries(collections)) {
     const items = loaded[name];
-    const collectionBody = `<main class="plain-page">
-  ${header()}
-  <h1>${escapeHtml(config.title)}</h1>
+    const collectionBody = `${homeSidebar(home, `/${config.output}/`)}
+<main class="plain-page${name === "projects" || name === "writeups" ? " projects-index-page" : ""}">
+  ${name === "projects" ? `<header class="project-index-header">
+    <h1>Projects<span class="project-count">${items.length}</span></h1>
+    <p>A few things I've built and questions I'm exploring.</p>
+  </header>
+  ${projectIndex(items)}` : name === "writeups" ? writingIndex(items, loaded.posts) : `<h1>${escapeHtml(config.title)}</h1>
   <p class="intro">${escapeHtml(config.intro)}</p>
   <hr>
-  ${itemList(items, config.empty)}
+  ${itemList(items, config.empty)}`}
 </main>`;
-    await writePage(path.join(output, config.output, "index.html"), page({ title: config.title, description: config.intro, url: `/${config.output}/`, body: collectionBody }));
+    if (name !== "posts") {
+      await writePage(path.join(output, config.output, "index.html"), page({ title: config.title, description: config.intro, url: `/${config.output}/`, body: collectionBody, bodyClass: "minimal-home sidebar-page" }));
+    }
 
     for (const item of items) {
       const title = item.data.title || item.slug;
+      if (item.data.external_url) {
+        const destination = escapeHtml(item.data.external_url);
+        await writePage(item.outputPath, `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${escapeHtml(title)}</title><link rel="canonical" href="${destination}">
+<meta http-equiv="refresh" content="0; url=${destination}"></head>
+<body><p><a href="${destination}">Read ${escapeHtml(title)} at Toram Labs ↗</a></p></body></html>`);
+        continue;
+      }
       const description = item.data.description || item.data.summary || `${title} by Pranav Harikumar.`;
       const date = displayDate(item.data.date);
       const kind = item.data.kind ? String(item.data.kind) : "";
       const meta = [kind, date].filter(Boolean).join(" · ");
       const image = item.data.image ? String(item.data.image) : "";
       const imageAlt = item.data.image_alt || title;
-      const articleBody = `<main class="plain-page article-page">
-  ${header()}
+      const articleBody = `${homeSidebar(home, name === "posts" ? "/writeups/" : `/${config.output}/`)}
+<main class="plain-page article-page">
+  <p class="section-label"><a href="${name === "posts" ? "/writeups/#blog" : `/${config.output}/`}">← ${name === "posts" ? "writing / blog" : escapeHtml(config.title.toLowerCase())}</a></p>
   <article>
     <h1>${escapeHtml(title)}</h1>
     ${meta ? `<p class="content-meta">${escapeHtml(meta)}</p>` : ""}
@@ -242,9 +286,15 @@ async function build() {
     ${linksMarkup(item.data.links)}
   </article>
 </main>`;
-      await writePage(item.outputPath, page({ title, description, url: item.url, body: articleBody, type: "article" }));
+      await writePage(item.outputPath, page({ title, description, url: item.url, body: articleBody, type: "article", bodyClass: "minimal-home sidebar-page" }));
     }
   }
+
+  await writePage(path.join(output, "blog", "index.html"), `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Writing - Pranav Harikumar</title><link rel="canonical" href="${escapeHtml(siteUrl)}/writeups/">
+<meta http-equiv="refresh" content="0; url=/writeups/#blog"></head>
+<body><p><a href="/writeups/#blog">Continue to Writing → Blog</a></p></body></html>`);
 
   await cp(path.join(siteRoot, "site.css"), path.join(output, "site.css"));
   await cp(path.join(contentRoot, "assets"), path.join(output, "assets"), { recursive: true });

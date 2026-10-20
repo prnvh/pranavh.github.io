@@ -3,5 +3,12 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "cleanUrls": true,
-  "trailingSlash": true
+  "trailingSlash": true,
+  "redirects": [
+    {
+      "source": "/writeups/ppr-reinstatement/",
+      "destination": "https://toramlabs.vercel.app/research/ppr-reinstatement",
+      "permanent": false
+    }
+  ]
 }

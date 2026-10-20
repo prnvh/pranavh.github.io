@@ -1,5 +1,7 @@
 ---
 title: "Deterministic Compilation for Structured LLM Workflows"
+index_title: "PlanCompiler"
+category: "AI systems"
 summary: "Typed planning, static validation, deterministic code generation, and benchmark results for structured LLM workflow graphs."
 date: 2026-04-15
 permalink: compiler.html

@@ -1,6 +1,6 @@
 ---
 title: "Pranav Harikumar"
-description: "Pranav Harikumar studies brains, behavioral science, embodied AI, neural robotics, ML, and computational neuroscience."
+description: "Pranav Harikumar studies brains, cognition, and behavioral sciences."
 github: "https://github.com/prnvh"
 linkedin: "https://www.linkedin.com/in/pranav-h2/"
 email: "prnvvh@gmail.com"
@@ -8,10 +8,18 @@ home_text_scale: 1
 home_text_width: 640
 ---
 
-i study all kinds of brains. my interests involve everything along the lines of behavioral science, embodied ai, neural robotics, ml and computational neuroscience. my primary goal is to learn and explore as much as possible (which is reflected in my random assortment of projects and interests.)
+i study all kinds of brains. with a deeper focus on cognition and behavioral sciences. huge believer in exploring as far as curiosity can take you.
 
-i maintain [frontiermanual.blog](https://frontiermanual.blog), which hosts my irregularly updated database of research paper notes and author replies. roughly maintained in the form of fields > field breakdowns > concept notes > research paper notes.
+i maintain [frontiermanual.blog](https://frontiermanual.blog) as an (in)frequently updated public database of papers i've read, concept notes, etc. similar to my [bookshelf](https://infrequent-jumper-7ee.notion.site/Bookshelf-06b6a9e0fd6d82d3ab760166e80391f0) regarding literature i've explored and enjoyed.
 
-previously worked on a bunch of deterministic ai architecture. a coding harness that compiled micro blocks of templated code along an LLM plan, which achieved a 10% gain over gpt-4.1 using the same model on the DS 1000 subset. I also worked on architecture for memory systems.
+i also write stuff at my [blog](/writeups/#blog). would recommend going through my [writing](/writeups/) to see papers, notes and newsletters i've written.
 
-currently doing my undergrad in computer science at VIT Vellore, previously lived in bangalore.
+some cool stuff i've done
+
+- discovered 8 previously unknown giant radio galaxies ([writeup](/writeups/giant-radio-galaxies/))
+- ran a sub-20min 5km(!)
+- wrote a paper studying pre-performance rituals and context-based neural reinstatement ([writeup ↗](https://toramlabs.vercel.app/research/ppr-reinstatement))
+- grew a marketing agency from $0–$4k/month at 16 to fund some of my research
+- set up [@toramlabs](https://toramlabs.vercel.app) as an independent "bell labs"-esque organization to work with, fund and back people i find interesting
+
+currently doing my undergrad in computer science at VIT Vellore, India. open to collaborating on interesting research.
