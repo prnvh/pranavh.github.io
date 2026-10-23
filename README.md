@@ -34,10 +34,10 @@ This creates a Markdown file in the right folder inside `content/`. Write the co
 
 You can also duplicate any existing `.md` file in one of these folders:
 
-- `content/posts/` → Blog section of `/writeups/` (individual posts keep `/blog/<slug>/` URLs)
+- `content/posts/` → Writing page at `/writeups/` (individual posts keep `/blog/<slug>/` URLs)
 - `content/literature/` → `/literature/` (books, films, papers, and cultural notes)
 - `content/projects/` → `/projects/`
-- `content/writeups/` → Papers & research section of `/writeups/`
+- `content/writeups/` → Papers & research section of `/projects/#research`
 
 The filename becomes the URL. For example, `content/posts/why-memory-matters.md` becomes `/blog/why-memory-matters/`.
 

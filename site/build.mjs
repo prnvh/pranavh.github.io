@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import matter from "gray-matter";
 import MarkdownIt from "markdown-it";
+import { fileCabinet } from "./file-cabinet.mjs";
 
 const siteRoot = path.dirname(fileURLToPath(import.meta.url));
 const root = path.dirname(siteRoot);
@@ -162,23 +163,24 @@ function projectIndex(items) {
   </article>`).join("\n")}</div>`;
 }
 
-function writingIndex(writeups, posts) {
-  return `<header class="project-index-header">
-    <h1>Writing<span class="project-count">${writeups.length + posts.length}</span></h1>
-    <p>Papers, notes, and occasional dispatches.</p>
-  </header>
-  <nav class="writing-sections" aria-label="Writing sections">
-    <a href="#research">Papers &amp; research</a>
-    <a href="#blog">Blog</a>
-  </nav>
-  <section class="writing-section" id="research" aria-labelledby="research-heading">
-    <h2 class="writing-section-title" id="research-heading">Papers &amp; research</h2>
-    ${writeups.length ? projectIndex(writeups) : '<p class="writing-empty">Research notes coming soon.</p>'}
+function writingIndex(posts) {
+  return `<div class="writing-archive">
+    <header class="quiet-writing-header"><h1>writing</h1></header>
+    <section id="blog" class="quiet-blog" aria-labelledby="blog-heading">
+      <h2 id="blog-heading">blog</h2>
+      <div class="quiet-posts">${posts.map(item => `<a href="${escapeHtml(item.url)}" title="${escapeHtml(item.data.title)}">${escapeHtml(item.data.title)}</a>`).join("\n") || '<p class="writing-empty">coming soon.</p>'}</div>
+    </section>
+    <p class="writing-research-link"><a href="/projects/#research">research projects <span aria-hidden="true">→</span></a></p>
+  </div>`;
+}
+
+function researchSection(writeups) {
+  return `<link rel="stylesheet" href="/file-cabinet.css">
+  <section id="research" class="quiet-research projects-research" aria-labelledby="research-heading">
+    <h2 id="research-heading">papers &amp; research</h2>
+    ${fileCabinet(writeups)}
   </section>
-  <section class="writing-section" id="blog" aria-labelledby="blog-heading">
-    <h2 class="writing-section-title" id="blog-heading">Blog</h2>
-    ${posts.length ? projectIndex(posts) : '<p class="writing-empty">No posts yet. Essays, notes, and newsletters will live here.</p>'}
-  </section>`;
+  <script src="/file-cabinet.js" defer></script>`;
 }
 
 async function writePage(file, contents) {
@@ -243,12 +245,13 @@ async function build() {
   for (const [name, config] of Object.entries(collections)) {
     const items = loaded[name];
     const collectionBody = `${homeSidebar(home, `/${config.output}/`)}
-<main class="plain-page${name === "projects" || name === "writeups" ? " projects-index-page" : ""}">
+<main class="plain-page${name === "projects" || name === "writeups" ? " projects-index-page" : ""}${name === "projects" ? " research-index-page" : ""}">
   ${name === "projects" ? `<header class="project-index-header">
     <h1>Projects<span class="project-count">${items.length}</span></h1>
     <p>A few things I've built and questions I'm exploring.</p>
   </header>
-  ${projectIndex(items)}` : name === "writeups" ? writingIndex(items, loaded.posts) : `<h1>${escapeHtml(config.title)}</h1>
+  ${projectIndex(items)}
+  ${researchSection(loaded.writeups)}` : name === "writeups" ? writingIndex(loaded.posts) : `<h1>${escapeHtml(config.title)}</h1>
   <p class="intro">${escapeHtml(config.intro)}</p>
   <hr>
   ${itemList(items, config.empty)}`}
@@ -271,16 +274,20 @@ async function build() {
       const description = item.data.description || item.data.summary || `${title} by Pranav Harikumar.`;
       const date = displayDate(item.data.date);
       const kind = item.data.kind ? String(item.data.kind) : "";
-      const meta = [kind, date].filter(Boolean).join(" · ");
+      const author = item.data.author ? String(item.data.author) : "";
+      const meta = [author, kind, date].filter(Boolean).join(" · ");
       const image = item.data.image ? String(item.data.image) : "";
       const imageAlt = item.data.image_alt || title;
       const articleBody = `${homeSidebar(home, name === "posts" ? "/writeups/" : `/${config.output}/`)}
 <main class="plain-page article-page">
   <p class="section-label"><a href="${name === "posts" ? "/writeups/#blog" : `/${config.output}/`}">← ${name === "posts" ? "writing / blog" : escapeHtml(config.title.toLowerCase())}</a></p>
-  <article>
+  <article${name === "posts" ? ' class="blog-article"' : ""}>
+    ${name === "posts" ? '<header class="blog-article-header">' : ""}
+    ${name === "posts" && meta ? `<p class="content-meta">${escapeHtml([date, author, kind].filter(Boolean).join(" · "))}</p>` : ""}
     <h1>${escapeHtml(title)}</h1>
-    ${meta ? `<p class="content-meta">${escapeHtml(meta)}</p>` : ""}
-    ${item.data.summary ? `<p class="intro">${escapeHtml(item.data.summary)}</p>` : ""}
+    ${name !== "posts" && meta ? `<p class="content-meta">${escapeHtml(meta)}</p>` : ""}
+    ${item.data.summary && name !== "posts" ? `<p class="intro">${escapeHtml(item.data.summary)}</p>` : ""}
+    ${name === "posts" ? "</header>" : ""}
     ${image ? `<figure class="article-hero"><img src="${escapeHtml(image)}" alt="${escapeHtml(imageAlt)}"></figure>` : ""}
     <div class="markdown-content">${item.html}</div>
     ${linksMarkup(item.data.links)}
@@ -297,6 +304,7 @@ async function build() {
 <body><p><a href="/writeups/#blog">Continue to Writing → Blog</a></p></body></html>`);
 
   await cp(path.join(siteRoot, "site.css"), path.join(output, "site.css"));
+  for (const asset of ["file-cabinet.css", "file-cabinet.js"]) await cp(path.join(siteRoot, asset), path.join(output, asset));
   await cp(path.join(contentRoot, "assets"), path.join(output, "assets"), { recursive: true });
 
   const rssItems = [...loaded.posts, ...loaded.writeups].slice(0, 20).map((item) => `    <item>
@@ -329,6 +337,7 @@ if (process.argv.includes("--watch")) {
 
   const mimeTypes = {
     ".css": "text/css; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8",
     ".html": "text/html; charset=utf-8",
     ".jpg": "image/jpeg",
     ".jpeg": "image/jpeg",

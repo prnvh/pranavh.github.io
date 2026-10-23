@@ -325,29 +325,21 @@ h3 {
   outline-offset: 5px;
 }
 
-.writing-sections {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.5em;
-  margin: 0 0 2em;
-  font-size: 0.78em;
-  color: #666;
-}
 
-.writing-section {
-  margin-top: 2em;
-  scroll-margin-top: 2em;
+.quiet-writing-header { margin-bottom: 2em; }
+.sidebar-page .research-index-page { max-width: 800px; }
+@media (min-width: 861px) and (max-width: 1150px) {
+  .sidebar-page .research-index-page { max-width: calc(100vw - 260px); }
 }
-
-.writing-section-title {
-  margin: 0 0 0.9em;
-  color: #777;
-  font-family: var(--mono);
-  font-size: 0.55em;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
+.quiet-writing-header h1 { margin: 0; font-size: 1.45em; line-height: 1.2; }
+.quiet-blog h2, .quiet-research > h2 { margin: 0 0 1em; color: #888; font-size: .72em; font-weight: normal; }
+.quiet-posts a { display: block; width: fit-content; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(.8rem, 3.2vw, 1rem); font-weight: normal; text-decoration-color: #ccc; }
+.quiet-posts a + a { margin-top: .7em; }
+.quiet-blog { margin-bottom: 3.5em; scroll-margin-top: 2em; }
+.quiet-research { scroll-margin-top: 2em; }
+.quiet-research > h2 { margin-bottom: 1.8em; }
+.projects-research { margin-top: 3em; }
+.writing-research-link { margin: 0; color: #777; font-size: .78em; }
 .writing-empty {
   margin: 0;
   padding: 1.15em 0;
@@ -438,6 +430,70 @@ h3 {
   margin-top: 2.2em;
   margin-bottom: 0.7em;
   font-weight: 600;
+}
+
+.blog-article-header {
+  margin-bottom: 1.4em;
+}
+
+.blog-article-header h1 {
+  margin: 0;
+  max-width: 24ch;
+  font-family: var(--body);
+  font-size: clamp(1.6rem, 3vw, 1.85rem);
+  line-height: 1.22;
+  text-wrap: balance;
+  font-weight: 400;
+  letter-spacing: -0.018em;
+}
+
+.blog-article-header .content-meta {
+  margin: 0 0 0.85em;
+  font-family: var(--body);
+  font-size: 0.76em;
+  line-height: 1.5;
+}
+
+.blog-article .article-hero {
+  margin: 0 0 1.6em;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #061112;
+}
+
+.blog-article .article-hero img {
+  aspect-ratio: 1074 / 594;
+  object-fit: contain;
+}
+
+.blog-article .markdown-content sup {
+  font-family: var(--mono);
+  font-size: 0.6em;
+  line-height: 0;
+}
+
+.blog-article .markdown-content sup a {
+  text-decoration: none;
+}
+
+.article-references {
+  margin-top: 3em;
+  padding-top: 0.5em;
+  border-top: 1px solid var(--line);
+  color: #666;
+  font-size: 0.8em;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.article-references ol {
+  padding-left: 1.4em;
+}
+
+.article-references li {
+  margin-bottom: 0.9em;
+  padding-left: 0.25em;
+  scroll-margin-top: 2em;
 }
 
 .article-page .markdown-content pre,
